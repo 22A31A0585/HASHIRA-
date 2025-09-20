@@ -1,0 +1,82 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+// Helper function to print __int128
+void print128(__int128 num) {
+    if (num == 0) { cout << "0"; return; }
+    string s;
+    bool neg = false;
+    if (num < 0) { neg = true; num = -num; }
+    while (num > 0) {
+        s += '0' + (num % 10);
+        num /= 10;
+    }
+    if (neg) cout << "-";
+    reverse(s.begin(), s.end());
+    cout << s;
+}
+
+// Convert string in any base to __int128
+__int128 baseToDecimal(const string &val, int base) {
+    __int128 num = 0;
+    for (char c : val) {
+        int d;
+        if (isdigit(c)) d = c - '0';
+        else d = tolower(c) - 'a' + 10;
+        num = num * base + d;
+    }
+    return num;
+}
+
+// Lagrange interpolation to find constant
+__int128 lagrange(const vector<__int128> &x, const vector<__int128> &y, int k) {
+    __int128 constant = 0;
+    for (int i = 0; i < k; i++) {
+        __int128 num = 1;
+        __int128 den = 1;
+        for (int j = 0; j < k; j++) {
+            if (i != j) {
+                num *= (0 - x[j]);
+                den *= (x[i] - x[j]);
+            }
+        }
+        constant += y[i] * num / den;
+    }
+    return constant;
+}
+
+int main() {
+    // Input data (same as Java code)
+    vector<string> keys = {"1","2","3","4","5","6","7","8","9","10"};
+    vector<int> bases = {6,15,15,16,8,3,3,6,12,7};
+    vector<string> values = {
+        "13444211440455345511",
+        "aed7015a346d635",
+        "6aeeb69631c227c",
+        "e1b5e05623d881f",
+        "316034514573652620673",
+        "2122212201122002221120200210011020220200",
+        "20120221122211000100210021102001201112121",
+        "20220554335330240002224253",
+        "45153788322a1255483",
+        "1101613130313526312514143"
+    };
+    int k = 7; // as per JSON keys
+
+    // Decode x and y values
+    vector<__int128> x_vals, y_vals;
+    for (int i = 0; i < k; i++) {
+        __int128 x = stoll(keys[i]);          // x = key
+        __int128 y = baseToDecimal(values[i], bases[i]); // decode value
+        x_vals.push_back(x);
+        y_vals.push_back(y);
+    }
+
+    __int128 constant = lagrange(x_vals, y_vals, k);
+
+    cout << "Constant = ";
+    print128(constant);
+    cout << endl;
+
+    return 0;
+}
